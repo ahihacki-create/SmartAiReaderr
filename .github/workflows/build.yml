@@ -5,12 +5,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fix Files
+      - name: Write Clean Manifest
         run: |
           echo "android.useAndroidX=true" > gradle.properties
-          sed -i 's/android:nama/android:name/g' app/src/main/AndroidManifest.xml
-          sed -i 's/android:sumber/android:resource/g' app/src/main/AndroidManifest.xml
-          sed -i 's/android:nilai/android:value/g' app/src/main/AndroidManifest.xml
+          printf '%s\n' \
+            '<?xml version="1.0" encoding="utf-8"?>' \
+            '<manifest xmlns:android="http://android.com">' \
+            '  <uses-permission android:name="android.permission.INTERNET" />' \
+            '  <uses-permission android:name="android.permission.CAMERA" />' \
+            '  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />' \
+            '  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />' \
+            '  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />' \
+            '  <application android:name=".SmartReaderApplication" android:allowBackup="false" android:label="SMART AI SCREEN READER" android:theme="@style/Theme.SmartAiReader">' \
+            '    <activity android:name=".MainActivity" android:exported="true">' \
+            '      <intent-filter>' \
+            '        <action android:name="android.intent.action.MAIN" />' \
+            '        <category android:name="android.intent.category.LAUNCHER" />' \
+            '      </intent-filter>' \
+            '    </activity>' \
+            '    <service android:name=".service.SmartScreenAccessibilityService" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">' \
+            '      <intent-filter>' \
+            '        <action android:name="android.accessibilityservice.AccessibilityService" />' \
+            '      </intent-filter>' \
+            '      <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config" />' \
+            '    </service>' \
+            '    <service android:name=".service.FloatingAiWindowService" android:exported="false" android:foregroundServiceType="specialUse">' \
+            '      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Floating AI overlay window" />' \
+            '    </service>' \
+            '  </application>' \
+            '</manifest>' > app/src/main/AndroidManifest.xml
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
